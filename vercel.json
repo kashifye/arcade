@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/play/:slug", "destination": "/play.html?game=:slug" },
+    { "source": "/play/:slug/", "destination": "/play.html?game=:slug" }
+  ]
+}

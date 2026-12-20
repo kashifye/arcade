@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kashifye-arcade.vercel.app/sitemap.xml
