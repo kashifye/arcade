@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Hyper Sprint — Flagship 3D Endless Runner | arcade.kashifye</title>
+  <meta name="description" content="Subway Surfers-style 3D endless runner built in clean Three.js. 3 lanes, articulated runner, express trains, overhead gates, magnet & shield power-ups, live missions, and 10 switchable themes." />
+  <style>
+    :root{--accent:#22d3ee;--bg:#090b1a}
+    html,body{margin:0;padding:0;height:100%;overflow:hidden;background:var(--bg);color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;touch-action:none;user-select:none}
+    #stage{position:fixed;inset:0}
+    .hud{position:fixed;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none;z-index:10;flex-wrap:wrap}
+    .glass{background:rgba(9,11,22,.68);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:9px 13px;pointer-events:auto}
+    .nav a{color:var(--accent);text-decoration:none;font-weight:700;font-size:.82rem}
+    .missions{margin-top:6px;display:grid;gap:4px;font-size:.73rem;color:#cbd5e1;min-width:190px}
+    .m-item{display:flex;justify-content:space-between;gap:10px;align-items:center}
+    .m-item.done{color:#86efac;text-decoration:line-through;opacity:.85}
+    .m-bar{height:3px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;margin-top:2px}
+    .m-bar>i{display:block;height:100%;background:var(--accent);width:0%}
+    .scores{text-align:right;min-width:118px}
+    .scores strong{display:block;font-size:1.75rem;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+    .scores .sub{font-size:.74rem;color:#cbd5e1;margin-top:4px;display:flex;gap:8px;justify-content:flex-end}
+    .scores .mult{color:#fde047;font-weight:800}
+    .themes{display:flex;gap:5px;align-items:center;flex-wrap:wrap;justify-content:center}
+    .t-dot{width:17px;height:17px;border-radius:999px;border:2px solid rgba(255,255,255,.25);cursor:pointer;padding:0;transition:transform .12s ease}
+    .t-dot:hover,.t-dot.active{transform:scale(1.22);border-color:#fff}
+    .mute{background:transparent;border:1px solid rgba(255,255,255,.22);color:#fff;border-radius:8px;padding:3px 8px;font-size:.7rem;cursor:pointer;margin-left:3px}
+    .pbar{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:11;pointer-events:none}
+    .pchip{background:rgba(9,11,22,.78);border:1px solid rgba(255,255,255,.2);border-radius:999px;padding:5px 12px;font-size:.76rem;font-weight:700;display:none}
+    .pchip.show{display:block}
+    .toast{position:fixed;top:92px;left:50%;transform:translateX(-50%);background:rgba(16,185,129,.22);border:1px solid rgba(134,239,172,.55);color:#ecfdf5;padding:7px 16px;border-radius:999px;font-size:.82rem;font-weight:700;z-index:15;opacity:0;transition:opacity .25s ease,transform .25s ease;pointer-events:none}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+    .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,7,14,.5);backdrop-filter:blur(7px);z-index:20}
+    .overlay.hidden{display:none}
+    .panel{background:rgba(12,14,24,.92);border:1px solid rgba(255,255,255,.15);border-radius:22px;padding:30px 26px;max-width:430px;width:90vw;text-align:center;box-shadow:0 32px 90px rgba(0,0,0,.72)}
+    .eyebrow{font-size:.72rem;text-transform:uppercase;letter-spacing:.14em;color:var(--accent);font-weight:700}
+    .panel h1{margin:6px 0 8px;font-size:2.1rem;letter-spacing:-.035em}
+    .panel p{margin:0 0 12px;color:#cbd5e1;font-size:.92rem;line-height:1.45}
+    .goals{text-align:left;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:10px 14px;margin:0 0 16px;font-size:.8rem;color:#e2e8f0;display:grid;gap:5px}
+    .ctrl{font-size:.76rem;color:#94a3b8;margin-bottom:16px}
+    .btn{background:var(--accent);color:#052028;border:0;border-radius:12px;padding:12px 24px;font-size:.96rem;font-weight:800;cursor:pointer;margin:4px}
+    .btn.ghost{background:transparent;color:#f4f4f5;border:1px solid rgba(255,255,255,.22);text-decoration:none;display:inline-block}
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <div class="hud">
+    <div class="glass nav">
+      <a href="/">← Arcade Hub</a>
+      <div class="missions" id="missionsHud"></div>
+    </div>
+
+    <div class="glass themes" id="themeBar">
+      <span style="font-size:.68rem;color:#a1a1aa">Theme</span>
+    </div>
+
+    <div class="glass scores">
+      <strong id="scoreEl">0</strong>
+      <div class="sub">
+        <span id="distEl">0m</span>
+        <span id="coinEl">● 0</span>
+        <span class="mult" id="multEl">x1</span>
+      </div>
+      <div style="font-size:.68rem;color:#94a3b8;margin-top:3px" id="bestEl">Best: 0</div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Mission Complete!</div>
+
+  <div class="pbar">
+    <div class="pchip" id="chipMagnet" style="color:#fde047">MAGNET <span id="tMagnet">0s</span></div>
+    <div class="pchip" id="chipShield" style="color:#7dd3fc">SHIELD ACTIVE</div>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div class="eyebrow" id="oEyebrow">Flagship 3D Runner</div>
+      <h1 id="oTitle">Hyper Sprint</h1>
+      <p id="oDesc">Outrun the pursuit drone across 3 high-speed tracks. Dodge oncoming express trains, leap low barricades, slide under laser gates, and clear every mission.</p>
+      <div class="goals" id="oGoals"></div>
+      <div id="oStats" style="font-weight:700;margin-bottom:14px;display:none"></div>
+      <div class="ctrl">← / → or A / D: Switch lanes · ↑ / W / Space: Jump · ↓ / S: Slide · Swipe on mobile</div>
+      <button class="btn" id="startBtn">Start Run</button>
+      <a class="btn ghost" href="/">All Games</a>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script src="/games-catalog.js"></script>
+  <script src="/hyper-sprint.js"></script>
+</body>
+</html>

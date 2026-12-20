@@ -1,5 +1,7 @@
 {
   "rewrites": [
+    { "source": "/play/hyper-sprint", "destination": "/hyper-sprint.html" },
+    { "source": "/play/hyper-sprint/", "destination": "/hyper-sprint.html" },
     { "source": "/play/:slug", "destination": "/play.html?game=:slug" },
     { "source": "/play/:slug/", "destination": "/play.html?game=:slug" }
   ]
