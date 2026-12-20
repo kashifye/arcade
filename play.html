@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Play 3D Game — arcade.kashifye</title>
+  <style>
+    html,body{margin:0;padding:0;height:100%;overflow:hidden;background:#08080b;color:#f4f4f5;font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Roboto,sans-serif;touch-action:none}
+    #stage{position:fixed;inset:0}
+    .hud{position:fixed;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;z-index:10}
+    .pill{background:rgba(10,10,15,.72);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:8px 13px;pointer-events:auto}
+    .pill a{color:#a7f3d0;text-decoration:none;font-weight:600;font-size:.86rem}
+    .scorebox{text-align:right}.scorebox strong{display:block;font-size:1.55rem;line-height:1;font-variant-numeric:tabular-nums}.scorebox small{color:#a1a1aa;font-size:.72rem}
+    .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,5,8,.58);backdrop-filter:blur(8px);z-index:20}
+    .overlay.hidden{display:none}
+    .panel{background:#101016;border:1px solid #262632;border-radius:20px;padding:28px 26px;max-width:400px;width:90vw;text-align:center;box-shadow:0 30px 90px rgba(0,0,0,.7)}
+    .panel h1{margin:6px 0 6px;font-size:1.7rem;letter-spacing:-.03em}
+    .panel p{margin:0 0 18px;color:#a1a1aa;font-size:.9rem;line-height:1.45}
+    .eyebrow{font-size:.72rem;text-transform:uppercase;letter-spacing:.12em;color:#a7f3d0;font-weight:600}
+    .btn{background:#a7f3d0;color:#052e16;border:0;border-radius:12px;padding:12px 22px;font-size:.95rem;font-weight:700;cursor:pointer;margin:4px}
+    .btn.ghost{background:transparent;color:#f4f4f5;border:1px solid #2a2a36}
+    .touch{position:fixed;bottom:18px;left:0;right:0;display:flex;justify-content:center;gap:14px;z-index:12;pointer-events:none}
+    .touch button{pointer-events:auto;width:58px;height:58px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(15,15,22,.65);color:#fff;font-size:1.2rem;backdrop-filter:blur(8px)}
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <div class="hud">
+    <div class="pill"><a href="/">← All 100 Games</a><div id="gTitle" style="font-size:.75rem;color:#a1a1aa;margin-top:2px"></div></div>
+    <div class="pill scorebox"><strong id="score">0</strong><small id="best">Best: 0</small></div>
+  </div>
+  <div class="overlay" id="overlay">
+    <div class="panel">
+      <div class="eyebrow" id="oGenre">3D Arcade</div>
+      <h1 id="oTitle">Loading...</h1>
+      <p id="oDesc"></p>
+      <div id="oScore" style="font-size:1.1rem;font-weight:700;margin-bottom:14px;display:none"></div>
+      <button class="btn" id="startBtn">Play Now</button>
+      <a class="btn ghost" id="nextBtn" href="/" style="display:inline-block;text-decoration:none">Next Game →</a>
+    </div>
+  </div>
+  <div class="touch" id="touchBar">
+    <button data-k="ArrowLeft">←</button>
+    <button data-k="Space">●</button>
+    <button data-k="ArrowRight">→</button>
+  </div>
+
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script src="/games-catalog.js"></script>
+  <script src="/engine.js"></script>
+</body>
+</html>
