@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>100 Free 3D Games — Play Instantly in Browser | kashifye</title>
+  <meta name="description" content="100 free, instant-play 3D WebGL browser games across 10 genres — Lane Runners, Tower Stackers, Rolling Ball, Block Breaker, Space Shooter, Memory Cubes, Target Range, Snake 3D, Jumpers &amp; Orb Catchers." />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="header-in">
+      <div class="brand"><span class="dot"></span><span>arcade.kashifye</span><span class="badge">100 3D games · free</span></div>
+      <input id="search" type="search" placeholder="Search 100 3D games (runner, space, stack, snake...)" autocomplete="off" />
+    </div>
+    <nav id="genres" class="genres"></nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>100 free 3D games. Zero installs.</h1>
+      <p>Built on Three.js WebGL with 10 tight arcade engines × 10 themed worlds &amp; difficulty curves. Every game has its own direct URL and local high score.</p>
+      <a class="cta" id="randomBtn" href="/play/001-neon-sprint">Play a Random Game →</a>
+    </section>
+    <section id="grid" class="grid"></section>
+  </main>
+
+  <footer class="foot">
+    Built by <a href="https://kashifye.site">Kashif</a> ·
+    <a href="/sitemap.xml">Sitemap</a> ·
+    <a href="https://github.com/kashifye/arcade">Source</a>
+  </footer>
+
+  <script src="/games-catalog.js"></script>
+  <script>
+    const grid = document.getElementById("grid");
+    const genresEl = document.getElementById("genres");
+    const searchEl = document.getElementById("search");
+    const randomBtn = document.getElementById("randomBtn");
+    const scores = JSON.parse(localStorage.getItem("arcade_best_v1") || "{}");
+    const genres = ["All", ...new Set(window.ARCADE_GAMES.map(g => g.genre))];
+    let active = "All";
+
+    function pickRandom() {
+      const g = window.ARCADE_GAMES[Math.floor(Math.random() * window.ARCADE_GAMES.length)];
+      randomBtn.href = `/play/${g.slug}`;
+    }
+    function drawGenres() {
+      genresEl.innerHTML = genres.map(g => `<button class="g-btn ${g===active?"active":""}" data-g="${g}">${g}</button>`).join("");
+    }
+    function draw() {
+      const q = searchEl.value.trim().toLowerCase();
+      const list = window.ARCADE_GAMES.filter(g =>
+        (active === "All" || g.genre === active) &&
+        (!q || g.title.toLowerCase().includes(q) || g.genre.toLowerCase().includes(q) || g.theme.toLowerCase().includes(q))
+      );
+      grid.innerHTML = list.map(g => `
+        <a class="card" href="/play/${g.slug}" style="--accent:${g.accent}">
+          <div class="swatch" style="background:linear-gradient(135deg,${g.bg},${g.accent})">
+            <span class="num">#${String(g.id).padStart(3,"0")}</span>
+            <span class="tag">${g.genre}</span>
+          </div>
+          <h3>${g.title}</h3>
+          <p>${g.theme} · ${g.controls}</p>
+          <div class="meta"><span>Play →</span><span>${scores[g.slug] ? "Best: " + scores[g.slug] : "No score yet"}</span></div>
+        </a>`).join("");
+    }
+    genresEl.onclick = e => { const b = e.target.closest("[data-g]"); if (b) { active = b.dataset.g; drawGenres(); draw(); } };
+    searchEl.oninput = draw;
+    pickRandom(); drawGenres(); draw();
+  </script>
+</body>
+</html>
