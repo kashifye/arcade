@@ -3,25 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>100 Free 3D Games — Play Instantly in Browser | kashifye</title>
-  <meta name="description" content="100 free, instant-play 3D WebGL browser games across 10 genres — Lane Runners, Tower Stackers, Rolling Ball, Block Breaker, Space Shooter, Memory Cubes, Target Range, Snake 3D, Jumpers &amp; Orb Catchers." />
+  <title>10 Free 3D WebGL Games — Switchable Themes | kashifye</title>
+  <meta name="description" content="10 distinct, polished 3D browser games built on Three.js — each with 10 live switchable atmospheric themes, Web Audio SFX, PBR textures, particle bursts, and local high scores." />
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
   <header class="header">
     <div class="header-in">
-      <div class="brand"><span class="dot"></span><span>arcade.kashifye</span><span class="badge">100 3D games · free</span></div>
-      <input id="search" type="search" placeholder="Search 100 3D games (runner, space, stack, snake...)" autocomplete="off" />
+      <div class="brand"><span class="dot"></span><span>arcade.kashifye</span><span class="badge">10 unique 3D games · 10 live themes each</span></div>
+      <a class="cta-sm" id="randomBtn" href="/play/hyper-sprint">Play Random →</a>
     </div>
-    <nav id="genres" class="genres"></nav>
   </header>
 
   <main class="container">
     <section class="hero">
-      <h1>100 free 3D games. Zero installs.</h1>
-      <p>Built on Three.js WebGL with 10 tight arcade engines × 10 themed worlds &amp; difficulty curves. Every game has its own direct URL and local high score.</p>
-      <a class="cta" id="randomBtn" href="/play/001-neon-sprint">Play a Random Game →</a>
+      <h1>10 unique 3D games.<br />Zero reskins.</h1>
+      <p>Every game has its own distinct mechanics, sculpted Three.js visuals, procedural PBR textures, GLSL sky dome, particles, and <strong>10 switchable live themes built right inside the HUD</strong>.</p>
     </section>
+
     <section id="grid" class="grid"></section>
   </main>
 
@@ -34,40 +33,29 @@
   <script src="/games-catalog.js"></script>
   <script>
     const grid = document.getElementById("grid");
-    const genresEl = document.getElementById("genres");
-    const searchEl = document.getElementById("search");
     const randomBtn = document.getElementById("randomBtn");
     const scores = JSON.parse(localStorage.getItem("arcade_best_v1") || "{}");
-    const genres = ["All", ...new Set(window.ARCADE_GAMES.map(g => g.genre))];
-    let active = "All";
 
-    function pickRandom() {
-      const g = window.ARCADE_GAMES[Math.floor(Math.random() * window.ARCADE_GAMES.length)];
-      randomBtn.href = `/play/${g.slug}`;
-    }
-    function drawGenres() {
-      genresEl.innerHTML = genres.map(g => `<button class="g-btn ${g===active?"active":""}" data-g="${g}">${g}</button>`).join("");
-    }
-    function draw() {
-      const q = searchEl.value.trim().toLowerCase();
-      const list = window.ARCADE_GAMES.filter(g =>
-        (active === "All" || g.genre === active) &&
-        (!q || g.title.toLowerCase().includes(q) || g.genre.toLowerCase().includes(q) || g.theme.toLowerCase().includes(q))
-      );
-      grid.innerHTML = list.map(g => `
-        <a class="card" href="/play/${g.slug}" style="--accent:${g.accent}">
-          <div class="swatch" style="background:linear-gradient(135deg,${g.bg},${g.accent})">
-            <span class="num">#${String(g.id).padStart(3,"0")}</span>
+    const rg = window.ARCADE_GAMES[Math.floor(Math.random() * window.ARCADE_GAMES.length)];
+    randomBtn.href = `/play/${rg.slug}`;
+
+    grid.innerHTML = window.ARCADE_GAMES.map((g) => {
+      const th = window.ARCADE_THEMES.find((t) => t.id === g.defaultTheme) || window.ARCADE_THEMES[0];
+      return `
+        <a class="card" href="/play/${g.slug}" style="--accent:${th.accent}">
+          <div class="swatch" style="background:linear-gradient(135deg,${th.bg} 15%,${th.accent})">
+            <span class="num">#${String(g.id).padStart(2, "0")}</span>
             <span class="tag">${g.genre}</span>
           </div>
           <h3>${g.title}</h3>
-          <p>${g.theme} · ${g.controls}</p>
+          <p>${g.tagline}</p>
+          <div class="dots">
+            ${window.ARCADE_THEMES.slice(0, 6).map((t) => `<span title="${t.name}" style="background:${t.accent}"></span>`).join("")}
+            <small>10 themes inside</small>
+          </div>
           <div class="meta"><span>Play →</span><span>${scores[g.slug] ? "Best: " + scores[g.slug] : "No score yet"}</span></div>
-        </a>`).join("");
-    }
-    genresEl.onclick = e => { const b = e.target.closest("[data-g]"); if (b) { active = b.dataset.g; drawGenres(); draw(); } };
-    searchEl.oninput = draw;
-    pickRandom(); drawGenres(); draw();
+        </a>`;
+    }).join("");
   </script>
 </body>
 </html>

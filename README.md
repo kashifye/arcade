@@ -1,18 +1,20 @@
-# arcade.kashifye — 100 Free 3D Browser Games
+# arcade.kashifye — 10 Unique 3D WebGL Games
 
-100 instant-play **Three.js / WebGL** 3D games — zero installs, zero login, direct URL per game (`/play/<slug>`), procedural Web Audio SFX, keyboard + mobile touch controls, and local high scores.
+**Quality over filler.** 10 genuinely distinct **Three.js / WebGL** browser games — zero reskinned duplicates. Every single game includes **all 10 switchable visual themes built directly inside the HUD**, procedural PBR textures, GLSL sky dome shaders, particle bursts, Web Audio SFX, keyboard + touch controls, and local high scores.
 
-## Architecture
+## The 10 Games
 
-Powered by **10 tight 3D core game engines × 10 themed worlds & difficulty curves** (`Neon Cyber`, `Lava Rift`, `Ice Glacier`, `Desert Dune`, `Space Trench`, `Cloud Temple`, `Toxic Grid`, `Retro Sunset`, `Candy Track`, `Void Mono`):
+1. **Hyper Sprint** — Thruster craft lane runner with banking, FOV warp & neon arches
+2. **Sky Stack** — Precision 3D isometric tower stacker
+3. **Prism Breaker** — 3D brick-breaker arena with angled bounce control
+4. **Nova Blaster** — Wave-based 3D space shooter
+5. **Orb Flux** — Reflex energy-core catcher & hazard dodger
+6. **Neon Serpent** — 3D gridded arena snake
+7. **Pulse Aim** — 30-second 3D FPS reflex target trainer
+8. **Cloud Ascent** — Vertical 3D sky-pad platform jumper
+9. **Sphere Drift** — Spinning energy-orb obstacle runner
+10. **Glyph Recall** — 3D spatial crystal memory sequence game
 
-1. **Lane Runner** (10 games)
-2. **Tower Stacker** (10 games)
-3. **Block Breaker 3D** (10 games)
-4. **Space Shooter 3D** (10 games)
-5. **Orb Catcher 3D** (10 games)
-6. **Snake 3D** (10 games)
-7. **Target Range 3D** (10 games)
-8. **Sky Jumper 3D** (10 games)
-9. **Ball Dodge 3D** (10 games)
-10. **Memory Cubes 3D** (10 games)
+## 10 Built-In Switchable Themes (Available in Every Game)
+
+`Neon Cyber` · `Lava Rift` · `Ice Glacier` · `Desert Dune` · `Space Trench` · `Cloud Temple` · `Toxic Grid` · `Retro Sunset` · `Candy Track` · `Void Mono`

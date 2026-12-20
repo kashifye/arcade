@@ -5,12 +5,51 @@
   const game = window.ARCADE_GAMES.find((g) => g.slug === slug) || window.ARCADE_GAMES[0];
   const nextGame = window.ARCADE_GAMES[game.id % window.ARCADE_GAMES.length];
 
-  document.title = `${game.title} — 3D Arcade | arcade.kashifye`;
-  document.getElementById("gTitle").textContent = `#${String(game.id).padStart(3, "0")} ${game.title}`;
-  document.getElementById("oGenre").textContent = `${game.genre} · ${game.theme}`;
+  const THEME_KEY = `arcade_theme_${game.slug}`;
+  const themeId = params.get("theme") || localStorage.getItem(THEME_KEY) || game.defaultTheme || "neon";
+  const activeTheme = window.ARCADE_THEMES.find((t) => t.id === themeId) || window.ARCADE_THEMES[0];
+  const themeObj = { ...game, bg: activeTheme.bg, accent: activeTheme.accent, danger: activeTheme.danger, ground: activeTheme.ground, theme: activeTheme.name };
+
+  document.title = `${game.title} — 3D Game (${activeTheme.name}) | arcade.kashifye`;
+  document.getElementById("gTitle").textContent = `${game.title} · ${activeTheme.name}`;
+  document.getElementById("oGenre").textContent = `${game.genre} · ${activeTheme.name}`;
   document.getElementById("oTitle").textContent = game.title;
-  document.getElementById("oDesc").textContent = game.controls;
+  document.getElementById("oDesc").textContent = game.tagline || game.controls;
+  const oCtrl = document.getElementById("oCtrl");
+  if (oCtrl) oCtrl.textContent = `Controls: ${game.controls} · Press R to restart`;
   document.getElementById("nextBtn").href = `/play/${nextGame.slug}`;
+
+  // Build live in-game theme switcher dots + mute toggle
+  const themeBar = document.getElementById("themeBar");
+  let muted = localStorage.getItem("arcade_muted") === "1";
+  if (themeBar) {
+    window.ARCADE_THEMES.forEach((t) => {
+      const btn = document.createElement("button");
+      btn.className = "th-dot" + (t.id === activeTheme.id ? " active" : "");
+      btn.style.background = `linear-gradient(135deg, ${t.bg}, ${t.accent})`;
+      btn.title = t.name;
+      btn.onclick = () => {
+        localStorage.setItem(THEME_KEY, t.id);
+        location.href = `/play/${game.slug}?theme=${t.id}`;
+      };
+      themeBar.appendChild(btn);
+    });
+    const mBtn = document.createElement("button");
+    mBtn.className = "mute-btn";
+    mBtn.textContent = muted ? "Muted" : "SFX";
+    mBtn.onclick = () => {
+      muted = !muted;
+      localStorage.setItem("arcade_muted", muted ? "1" : "0");
+      mBtn.textContent = muted ? "Muted" : "SFX";
+    };
+    themeBar.appendChild(mBtn);
+  }
+  // Use active theme colors everywhere below
+  Object.assign(game, themeObj);
+
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "r" || e.key === "R") startGame();
+  });
 
   const BEST_KEY = "arcade_best_v1";
   const allBest = JSON.parse(localStorage.getItem(BEST_KEY) || "{}");
@@ -38,6 +77,7 @@
   // --- Rich Web Audio SFX ---
   let audioCtx = null;
   function beep(freq = 440, dur = 0.09, type = "triangle", vol = 0.06, slideTo = null) {
+    if (muted) return;
     try {
       audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
       const o = audioCtx.createOscillator();
